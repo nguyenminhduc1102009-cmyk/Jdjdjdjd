@@ -13,6 +13,12 @@ jobs:
       - name: Find Android project
         id: proj
         run: |
+          # If the source was uploaded as a .zip, extract it first
+          for z in $(find . -maxdepth 2 -name "*.zip" -not -path "./.git/*"); do
+            echo "Extracting $z"
+            unzip -q -o "$z" -d extracted
+            break
+          done
           # Find settings.gradle.kts at repo root or any subfolder (e.g. DOM/)
           F=$(find . -maxdepth 4 -name settings.gradle.kts -not -path "*/node_modules/*" | while read f; do d=$(dirname "$f"); [ -f "$d/app/build.gradle.kts" ] && echo "$d" && break; done)
           if [ -z "$F" ]; then
